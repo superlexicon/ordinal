@@ -1,0 +1,10 @@
+{
+  "name": "com.ordinal.cardinal-sdk",
+  "version": "0.1.0-alpha",
+  "displayName": "Cardinal Simulation Engine SDK",
+  "description": "Dual-mode transport & FFI bindings connecting Ordinal (Meta Quest 3 XR) to embedded libcardinal_lite (Android ARM64 / macOS ARM64) and remote cardinal-server (Linux/macOS GPU).",
+  "unity": "6000.0",
+  "author": {
+    "name": "Ordinal / Cardinal Team"
+  }
+}

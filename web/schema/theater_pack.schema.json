@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ordinal.local/schema/theater_pack.schema.json",
+  "title": "Ordinal Proprietary & Downloaded Theater GIS Pack (ordinal.theater.v1)",
+  "description": "Standardized portable format for loading proprietary georeferenced raster maps, custom DEM elevation & mobility grids, OpenStreetMap or classified S2 buildings, Dense Urban Jungle Zones, 3D Bridges, Roads/Railways, and Critical National Infrastructure into Ordinal (Desktop & Meta Quest 3) without recompiling the Cardinal simulation engine.",
+  "type": "object",
+  "required": ["format_version", "theater_id", "title", "geo_bounds"],
+  "properties": {
+    "format_version": {
+      "type": "string",
+      "const": "ordinal.theater.v1"
+    },
+    "theater_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$",
+      "description": "Unique theater slug identifier (e.g. 'exercise-tiger-ridge-2027')."
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable theater or exercise map sheet title."
+    },
+    "classification_banner": {
+      "type": "string",
+      "description": "Optional exercise / GEOINT handling banner displayed in S2 Intel & HUD."
+    },
+    "generated_at_iso": {
+      "type": "string"
+    },
+    "geo_bounds": {
+      "type": "object",
+      "required": ["min_lat_deg", "max_lat_deg", "min_lon_deg", "max_lon_deg"],
+      "properties": {
+        "min_lat_deg": { "type": "number", "minimum": -85.0, "maximum": 85.0 },
+        "max_lat_deg": { "type": "number", "minimum": -85.0, "maximum": 85.0 },
+        "min_lon_deg": { "type": "number", "minimum": -180.0, "maximum": 180.0 },
+        "max_lon_deg": { "type": "number", "minimum": -180.0, "maximum": 180.0 },
+        "map_tile_zoom": { "type": "integer", "minimum": 4, "maximum": 19, "default": 14 }
+      }
+    },
+    "basemap": {
+      "type": "object",
+      "description": "Controls draped 2D & 3D Sand-Table map imagery. Supports embedded data URL, local/intranet XYZ tile server template, procedural 1:25k shaded military relief, or default live streaming.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["image_data_url", "tile_url_template", "procedural_relief", "live_default"],
+          "default": "live_default"
+        },
+        "image_data_url": {
+          "type": "string",
+          "description": "Optional georeferenced PNG/JPEG/WebP data URL (`data:image/jpeg;base64,...`) or relative URL stretched across `geo_bounds`."
+        },
+        "sat_tile_url_template": {
+          "type": "string",
+          "description": "Optional custom XYZ satellite/orthophoto tile URL template containing `{z}`, `{x}`, `{y}` (e.g. air-gapped intranet MBTiles server)."
+        },
+        "topo_tile_url_template": {
+          "type": "string",
+          "description": "Optional custom XYZ military topographic tile URL template containing `{z}`, `{x}`, `{y}`."
+        },
+        "attribution": {
+          "type": "string",
+          "description": "Map source & copyright/classification attribution displayed at the bottom edge of the viewport."
+        }
+      }
+    },
+    "terrain": {
+      "type": "object",
+      "description": "Either provide full `elevation_m` & `mobility_factor` row-major arrays (`width * height`, South-to-North, West-to-East), OR omit `elevation_m` and specify declarative `base_elevation_m`, `spot_elevations`, and `water_boxes` for automatic DEM synthesis.",
+      "properties": {
+        "width": { "type": "integer", "minimum": 16, "maximum": 256, "default": 64 },
+        "height": { "type": "integer", "minimum": 16, "maximum": 256, "default": 64 },
+        "cell_size_meters": { "type": "number", "minimum": 5.0 },
+        "base_elevation_m": { "type": "number", "default": 14.0 },
+        "elevation_m": {
+          "type": "array",
+          "items": { "type": "number" }
+        },
+        "mobility_factor": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0.0, "maximum": 1.5 }
+        },
+        "spot_elevations": {
+          "type": "array",
+          "description": "Declarative hills/ridges/depressions used when `elevation_m` is omitted.",
+          "items": {
+            "type": "object",
+            "required": ["lat", "lon", "peak_elevation_m", "radius_m"],
+            "properties": {
+              "name": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "peak_elevation_m": { "type": "number" },
+              "radius_m": { "type": "number", "minimum": 25.0 },
+              "mobility": { "type": "number", "minimum": 0.05, "maximum": 1.2 }
+            }
+          }
+        },
+        "water_boxes": {
+          "type": "array",
+          "description": "Declarative rivers/straits/coastal water regions (`elevation_m = 0`, `mobility_factor = 0.06`) when authoring custom DEMs.",
+          "items": {
+            "type": "object",
+            "required": ["min_lat", "max_lat", "min_lon", "max_lon"],
+            "properties": {
+              "name": { "type": "string" },
+              "min_lat": { "type": "number" },
+              "max_lat": { "type": "number" },
+              "min_lon": { "type": "number" },
+              "max_lon": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "infrastructure": {
+      "type": "object",
+      "properties": {
+        "merge_mode": {
+          "type": "string",
+          "enum": ["replace", "append"],
+          "default": "replace",
+          "description": "'replace' uses only this pack's bridges/utilities/roads; 'append' overlays them onto built-in regional infrastructure."
+        },
+        "roads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tier", "pts"],
+            "properties": {
+              "tier": { "type": "integer", "enum": [1, 2, 3], "description": "1=Expressway, 2=Trunk Highway, 3=Primary Road" },
+              "pts": {
+                "type": "array",
+                "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+              }
+            }
+          }
+        },
+        "railways": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cls", "pts"],
+            "properties": {
+              "cls": { "type": "string", "enum": ["rail", "transit"] },
+              "pts": {
+                "type": "array",
+                "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+              }
+            }
+          }
+        },
+        "bridges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "lat", "lon", "lat0", "lon0", "lat1", "lon1", "length_m"],
+            "properties": {
+              "id": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "lat0": { "type": "number" },
+              "lon0": { "type": "number" },
+              "lat1": { "type": "number" },
+              "lon1": { "type": "number" },
+              "length_m": { "type": "number", "minimum": 10.0 },
+              "cls": { "type": "string", "default": "highway_bridge" }
+            }
+          }
+        },
+        "utilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "name", "lat", "lon"],
+            "properties": {
+              "id": { "type": "string" },
+              "kind": {
+                "type": "string",
+                "enum": ["power", "water", "fuel", "airbase", "port", "rail_hub", "telecom", "hospital"]
+              },
+              "name": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "capacity": { "type": "string" },
+              "protected": { "type": "boolean", "default": false },
+              "impact": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "urban_details": {
+      "type": "object",
+      "properties": {
+        "buildings": {
+          "type": "array",
+          "description": "Individual 3D structures for Cardinal LOS/artillery physics & automatic clustering into 3D Dense Urban Jungle Zones.",
+          "items": {
+            "type": "object",
+            "required": ["lat", "lon", "w_m", "d_m", "h_m"],
+            "properties": {
+              "building_id": { "type": "string" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "w_m": { "type": "number", "minimum": 4.0 },
+              "d_m": { "type": "number", "minimum": 4.0 },
+              "h_m": { "type": "number", "minimum": 3.0 },
+              "yaw_deg": { "type": "number", "default": 0.0 },
+              "construction_class": {
+                "type": "integer",
+                "enum": [0, 1, 2, 3],
+                "default": 0,
+                "description": "0=Concrete Mid/High-Rise, 1=Reinforced Strongpoint/High-Rise, 2=Industrial/Shophouse, 3=Under Construction"
+              },
+              "intel_label": { "type": "string" }
+            }
+          }
+        },
+        "urban_zones": {
+          "type": "array",
+          "description": "Explicit S2 Dense Urban Jungle Sectors rendered as 3D perimeter curtains & tiered skyline crests.",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "lat", "lon", "radius_m"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "category": { "type": "string", "enum": ["high_rise", "urban_jungle", "industrial"], "default": "urban_jungle" },
+              "lat": { "type": "number" },
+              "lon": { "type": "number" },
+              "radius_m": { "type": "number", "minimum": 80.0 },
+              "avg_height_m": { "type": "number", "default": 24.0 },
+              "max_height_m": { "type": "number", "default": 48.0 },
+              "posture": { "type": "string", "enum": ["MONITOR", "BYPASS", "ISOLATE", "CLEAR", "LEVEL"], "default": "MONITOR" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

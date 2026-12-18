@@ -1,0 +1,44 @@
+Ordinal — Spatial Command, Battle Planning & Rehearsal UI
+Copyright 2026 Ordinal Project Contributors
+
+1. Open-Source Client & Spatial UI (`Apache-2.0`)
+   All source code in this repository (`web/`, `Quest3NativeApk/jni/`, `Quest3NativeApk/src/`,
+   `Assets/`, `Packages/com.ordinal.cardinal-sdk/Runtime/`, `website/`, `schema/`, and build
+   scripts) is licensed under the Apache License, Version 2.0 (see `LICENSE`).
+
+2. Bundled Cardinal Community Sandbox Runtime Binaries (Proprietary Demo Runtime)
+   The precompiled Cardinal Community Sandbox binaries located in:
+     - `bin/macos-arm64/` (`cardinal-engine`, `libcardinal_lite.dylib`)
+     - `bin/android-arm64/` (`libcardinal_quest.so`, `libcardinal_lite.so`)
+     - `Packages/com.ordinal.cardinal-sdk/Plugins/`
+   are lightweight Community Sandbox demonstration binaries (16 generic archetype units,
+   100-rollout CPU cap, simplified textbook attrition; full physics, GPU compute shaders,
+   OAKOC siting, and OSINT platform/ORBAT catalogs are excluded). Reverse engineering,
+   decompilation, or disassembly of the binaries is prohibited.
+
+3. Geospatial, Cartographic & Open-Data Attributions
+   - OpenStreetMap Vector & Building Footprint Data:
+     © OpenStreetMap contributors — made available under the Open Database License (ODbL 1.0):
+     https://www.openstreetmap.org/copyright
+   - Digital Elevation Models (`Assets/Resources/Terrain/*.bytes`):
+     Derived from NASA SRTM, USGS 3DEP, and GMTED2010 public-domain elevation datasets via
+     AWS Open Data Terrain Tiles (Mapzen Terrarium).
+   - Live Online Basemap Tiles (streamed at runtime when online; not redistributed in repository):
+     Powered by Esri — Source: Esri, Maxar, Earthstar Geographics, CNES/Airbus DS, USDA, USGS,
+     AeroGRID, IGN, and the GIS User Community. Custom tile providers (such as self-hosted
+     MBTiles or Sentinel-2 Cloudless CC-BY 4.0) may be configured via `window.ORDINAL_SAT_TILE_URL`
+     and `window.ORDINAL_TOPO_TILE_URL`.
+   - Military Symbology & Doctrinal Control Measures:
+     Implemented from public-domain US Department of Defense standards MIL-STD-2525D and FM 1-02.2.
+
+4. Third-Party Open-Source Software Libraries
+   - Three.js (`web/vendor/`): MIT License (Copyright © 2010–2026 Three.js authors)
+   - Khronos OpenXR Headers & Loader (`Quest3NativeApk/third_party/openxr/`): Apache-2.0 License
+
+5. Academic, OSINT & Public-Doctrine Provenance and Non-Affiliation Notice
+   All hypothetical scenarios, orders of battle, doctrinal templates, mathematical models, and
+   macro-scale geospatial pins are derived exclusively from publicly published academic defense
+   literature, open-source reference annuals, public-domain military field manuals, and open GIS
+   datasets documented in `SOURCES_AND_DISCLAIMER.md`. This project contains zero classified or
+   non-public information and is not affiliated with or endorsed by MINDEF, SAF, MAF, US DoD,
+   NATO, or any government entity.

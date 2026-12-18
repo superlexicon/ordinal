@@ -1,0 +1,308 @@
+{
+    "info": {
+        "description": "Stateful Real-Time & Stochastic Markov Wargaming Backend maintaining an embedded library of 22 Countries, Armed Forces ORBATs, 90 Weapon Templates, and 12 Doctrinal Battle Strategies/SOPs; separate Draft Battle Plan persistence (/v1/battle-plans/drafts); formal Battle Plan filing (/v1/battles/file-plan) that declares war and immediately starts periodic 4-Hz Markov state evolution (S_t -> S_{t+1}); reactive BOT OODA loops; and decoupled firing range vs. forward-recce visibility range.",
+        "title": "Cardinal v0.1.0-alpha \u2014 Three-Mode Command Suite (Single-Player Live Markov War, Multiplayer Waiting Lobby & Multi-COA Monte Carlo Battle Plan Simulation Engine)",
+        "version": "0.1.0-alpha"
+    },
+    "openapi": "3.1.0",
+    "paths": {
+        "/v1/advisor-diagnose": {
+            "post": {
+                "summary": "Plain-English AI Chief-of-Staff spatial plan diagnostics & 1-tap fix anchors",
+                "tags": [
+                    "Battle Plan & AI Staff"
+                ]
+            }
+        },
+        "/v1/apply-national-orbat": {
+            "post": {
+                "summary": "Deploy any Real-World Nation's Armed Forces ORBAT & Chain-of-Command titles onto Blue and/or Red Force on ANY terrain map",
+                "tags": [
+                    "National Inventories & World GIS"
+                ]
+            }
+        },
+        "/v1/apply-playbook": {
+            "post": {
+                "summary": "Apply 1-tap tactical playbook (smoke_dash, hammer_anvil, sky_hook, midnight_ghost)",
+                "tags": [
+                    "Battle Plan & AI Staff"
+                ]
+            }
+        },
+        "/v1/automate-plan": {
+            "post": {
+                "summary": "Run the 5 Composable AI Staff Battle-Process Automation Engines (FSO Fires/Smoke/Scoot, Engineer/Traffic Stagger, S2 Recon/C-UAS, S4 Convoy/HQ Rally, XO Reserve/Contingencies)",
+                "tags": [
+                    "Battle Plan & AI Staff"
+                ]
+            }
+        },
+        "/v1/battle-plans/drafts": {
+            "get": {
+                "summary": "List saved Draft Battle Plans (convenience planning workspace; never declares or modifies active wars)",
+                "tags": [
+                    "Draft Battle Plans & Formal War Filing"
+                ]
+            },
+            "post": {
+                "summary": "Save or update a Draft Battle Plan without creating or starting an active war",
+                "tags": [
+                    "Draft Battle Plans & Formal War Filing"
+                ]
+            }
+        },
+        "/v1/battle-plans/drafts/{draft_id}": {
+            "delete": {
+                "summary": "Delete a saved Draft Battle Plan",
+                "tags": [
+                    "Draft Battle Plans & Formal War Filing"
+                ]
+            },
+            "get": {
+                "summary": "Load a saved Draft Battle Plan into the planning workspace",
+                "tags": [
+                    "Draft Battle Plans & Formal War Filing"
+                ]
+            }
+        },
+        "/v1/battles/file-plan": {
+            "post": {
+                "summary": "Formally file/register a Battle Plan to declare war and start periodic Markov state evolution (S_t -> S_{t+1}) immediately",
+                "tags": [
+                    "Draft Battle Plans & Formal War Filing"
+                ]
+            }
+        },
+        "/v1/catalog": {
+            "get": {
+                "summary": "Embedded 90-template Global & European multi-domain military weapon systems catalog (v0.1.0-alpha)",
+                "tags": [
+                    "National Inventories & World GIS"
+                ]
+            }
+        },
+        "/v1/doctrinal-sops": {
+            "get": {
+                "summary": "Embedded catalog of 12 Known Battle Strategies & Military Doctrinal SOPs used by the engine and reactive BOT OODA commander loop",
+                "tags": [
+                    "National Inventories, Weapons & Doctrinal SOPs"
+                ]
+            }
+        },
+        "/v1/export-geojson": {
+            "post": {
+                "summary": "Export current scenario + filed battle plan as RFC 7946 GeoJSON",
+                "tags": [
+                    "Data & GIS"
+                ]
+            }
+        },
+        "/v1/games": {
+            "get": {
+                "summary": "List active & recent SQLite WAL persisted stateful war games",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            },
+            "post": {
+                "summary": "Create & stage a new stateful Active War Game at H+00:00 in SQLite WAL",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            }
+        },
+        "/v1/games/{game_id}": {
+            "get": {
+                "summary": "Fetch live continuous war-game tick state, rolling Monte Carlo forecast, and SQLite command journal",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            }
+        },
+        "/v1/games/{game_id}/control": {
+            "post": {
+                "summary": "Launch H-Hour continuous war clock, adjust war-clock speed (1x/2x/4x), or reset to H+00:00",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            }
+        },
+        "/v1/games/{game_id}/journal": {
+            "get": {
+                "summary": "Retrieve ordered SQLite WAL wargame_order_journal showing exact reaction timing & sequence",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            }
+        },
+        "/v1/games/{game_id}/orders": {
+            "post": {
+                "summary": "Submit a live mid-battle command/reaction into the SQLite-sequenced FIFO journal (re-anchors H+T live without pausing)",
+                "tags": [
+                    "Active War Games & Sequenced Command Queue"
+                ]
+            }
+        },
+        "/v1/generate-ao": {
+            "post": {
+                "summary": "Generate an on-demand Real-World SRTM DEM + Satellite/Topo + OSM 3D Building Battlebox anywhere on Earth with chosen Blue & Red National ORBATs",
+                "tags": [
+                    "National Inventories & World GIS"
+                ]
+            }
+        },
+        "/v1/health": {
+            "get": {
+                "summary": "Engine health, version, and active GPU/CPU compute backend",
+                "tags": [
+                    "System"
+                ]
+            }
+        },
+        "/v1/import-geojson": {
+            "post": {
+                "summary": "Import RFC 7946 GeoJSON ORBATs, routes, and tactical graphics from C4ISR / QGIS / ATAK",
+                "tags": [
+                    "Data & GIS"
+                ]
+            }
+        },
+        "/v1/kriegsspiel/submit": {
+            "post": {
+                "summary": "Symmetric Two-Sided PvP / Esports / Kriegsspiel Blue vs Red sealed-plan adjudication",
+                "tags": [
+                    "Multiplayer & Esports"
+                ]
+            }
+        },
+        "/v1/mp/discover": {
+            "get": {
+                "summary": "Discover active Local Tactical LAN / Global WAN Chain-of-Command rooms & UDP beacon port 18082",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms": {
+            "post": {
+                "summary": "Create or sync a 10-Seat (CHOD -> Army -> Div/Bde -> Coy/Plt) Blue vs Red Command Tree Room (Single-Player Bots, Local LAN, or Global WAN Anti-Cheat)",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}": {
+            "get": {
+                "summary": "Fetch live Command Tree Room state with server-side Fog-of-War anti-cheat culling (?viewer_seat=...)",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/adjudicate": {
+            "post": {
+                "summary": "Adjudicate full 10-Seat Blue vs Red Chain-of-Command battle across 1,000-10,000 GPU/CPU Monte Carlo rollouts",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/claim": {
+            "post": {
+                "summary": "Hot-join/vacate any Blue or Red command seat as Human OR configure its Echelon Stochastic Commander Bot Persona (Standard, Veteran, Green, Aggressive, Cautious)",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/ready": {
+            "post": {
+                "summary": "Toggle a waiting human commander's Ready / Orders-Locked status inside a Multiplayer Lobby",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/request-support": {
+            "post": {
+                "summary": "Send upward Chain-of-Command Radio Support Request (Artillery Smoke, Counter-Battery, Drone Cover, S4 Supply, or CHOD ROE) to Human Superior or Upstream Stochastic Bot",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/resolve-support": {
+            "post": {
+                "summary": "Approve or deny a pending upward Radio Support Request as a Human Superior Commander",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/mp/rooms/{room_id}/submit-orders": {
+            "post": {
+                "summary": "File slice-locked orders for your active rank/unit slice while downstream & peer Stochastic Bots synthesize their slice orders",
+                "tags": [
+                    "Chain-of-Command LAN/WAN"
+                ]
+            }
+        },
+        "/v1/nations": {
+            "get": {
+                "summary": "Full 22-Nation Military Inventories (MBTs, IFVs, Artillery, Aircraft, UAVs, IADS, Naval), Historical Multi-Echelon ORBATs, and 26-Sector Global/European Atlas",
+                "tags": [
+                    "National Inventories & World GIS"
+                ]
+            }
+        },
+        "/v1/optimize-coa": {
+            "post": {
+                "summary": "3-Objective Pareto Multi-COA Optimizer (Win % vs Force Survival % vs Urban Safety %)",
+                "tags": [
+                    "Battle Plan & AI Staff"
+                ]
+            }
+        },
+        "/v1/presets/{preset_id}": {
+            "get": {
+                "summary": "Load a georeferenced 128x128 Singapore/Malaysia DEM exercise or echelon preset",
+                "tags": [
+                    "Data & GIS"
+                ]
+            }
+        },
+        "/v1/replay": {
+            "post": {
+                "summary": "Reconstruct full 3D unit trajectories & Fog-of-War detections for any rollout_id in O(1) memory",
+                "tags": [
+                    "Simulation Core"
+                ]
+            }
+        },
+        "/v1/setup-battle": {
+            "post": {
+                "summary": "Configure Attack vs Defend battle, Theater, Command Role (Platoon..CHOD), Friendly/Enemy Nation & Unit, and Terrain-Aware Enemy Stochastic Bot Doctrine",
+                "tags": [
+                    "Pre-Battle Command Setup"
+                ]
+            }
+        },
+        "/v1/simulate": {
+            "post": {
+                "summary": "Execute 1,000\u2013100,000+ bit-reproducible Philox Monte Carlo battle rollouts on GPU/CPU",
+                "tags": [
+                    "Simulation Core"
+                ]
+            }
+        },
+        "/v1/simulations/evaluate-plan": {
+            "post": {
+                "summary": "Execute Multi-COA Monte Carlo Battle Plan Simulation across 6 Enemy Courses of Action (thousands of GPU/CPU runs returning outcomes, quantiles & intra-COA nuances without rendering a map or declaring an active war)",
+                "tags": [
+                    "Simulation Core"
+                ]
+            }
+        }
+    }
+}

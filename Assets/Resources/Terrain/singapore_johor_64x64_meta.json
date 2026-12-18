@@ -1,0 +1,13 @@
+{
+  "width": 64,
+  "height": 64,
+  "cell_size_meters": 889.6,
+  "max_elevation_scale_m": 1000.0,
+  "peak_elevation_m": 567.16,
+  "bounds": {
+    "min_lat": 1.2,
+    "max_lat": 1.64,
+    "min_lon": 103.53,
+    "max_lon": 104.1
+  }
+}

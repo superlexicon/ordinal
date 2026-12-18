@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARDINAL × ORDINAL — GPU Stochastic War Simulation &amp; Spatial VR/MR Command Post</title>
+  <style>
+    :root {
+      --bg-deep: #050912;
+      --bg-panel: #0b1323;
+      --bg-card: rgba(13, 22, 39, 0.88);
+      --bg-card-hover: rgba(18, 31, 54, 0.96);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-cyan: rgba(56, 189, 248, 0.42);
+      --border-gold: rgba(250, 204, 21, 0.45);
+      --border-emerald: rgba(52, 211, 153, 0.42);
+      --border-crimson: rgba(248, 113, 113, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #facc15;
+      --accent-emerald: #34d399;
+      --accent-crimson: #f87171;
+      --accent-violet: #a78bfa;
+      --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 14% 8%, rgba(56, 189, 248, 0.11), transparent 36%),
+        radial-gradient(circle at 86% 14%, rgba(250, 204, 21, 0.08), transparent 34%),
+        radial-gradient(circle at 50% 65%, rgba(52, 211, 153, 0.06), transparent 44%),
+        var(--bg-deep);
+      overflow-x: hidden;
+    }
+
+    /* Tactical grid backdrop */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 20%, transparent 85%);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Top Navigation */
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 9, 18, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(250,204,21,0.22));
+      border: 1px solid var(--border-cyan);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--accent-gold);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      font-size: 14.5px;
+    }
+
+    .brand-sub {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--accent-cyan);
+      letter-spacing: 0.06em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 12.8px;
+      font-weight: 600;
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12.8px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(202, 138, 4, 0.15));
+      border-color: var(--accent-gold);
+      color: #fef08a;
+    }
+
+    .btn-gold:hover {
+      background: rgba(234, 179, 8, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: var(--border-cyan);
+      color: #bae6fd;
+    }
+
+    .btn-outline:hover {
+      background: rgba(30, 41, 59, 0.92);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border-cyan);
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4.1vw, 50px);
+      line-height: 1.11;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 .grad-cyan {
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero h1 .grad-gold {
+      background: linear-gradient(90deg, #fde047, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+      max-width: 630px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: rgba(11, 19, 35, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .stat-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive Hero Console Card */
+    .hero-console {
+      background: linear-gradient(180deg, rgba(13, 23, 42, 0.96), rgba(7, 13, 25, 0.98));
+      border: 1px solid var(--border-cyan);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.12);
+    }
+
+    .console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .console-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .coa-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+
+    .coa-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .coa-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-cyan);
+      color: #e0f2fe;
+    }
+
+    #heroSimCanvas {
+      width: 100%;
+      height: 185px;
+      background: #060b16;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 11px;
+    }
+
+    .console-readout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .readout-cell {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+
+    /* Section Headers */
+    section.page-sec {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sec-header {
+      max-width: 820px;
+      margin-bottom: 40px;
+    }
+
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .sec-header h2 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 900;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+    }
+
+    .sec-header p {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card- crimson { border-left: 3.5px solid var(--accent-crimson); }
+    .card-deficiency { border-left: 3.5px solid var(--accent-crimson); }
+    .card-cardinal { border-left: 3.5px solid var(--accent-cyan); }
+    .card-ordinal { border-left: 3.5px solid var(--accent-gold); }
+
+    .card-icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card p {
+      font-size: 13.8px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .card ul {
+      margin-top: 11px;
+      padding-left: 17px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .card ul li {
+      margin-bottom: 5px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 13px;
+    }
+
+    .tech-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: #93c5fd;
+    }
+
+    /* Comparison Matrix Table */
+    .matrix-wrap {
+      margin-top: 28px;
+      overflow-x: auto;
+      background: rgba(10, 17, 32, 0.94);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    table.comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 780px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .comp-table th {
+      background: rgba(15, 23, 42, 0.96);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .comp-table th.col-ours,
+    .comp-table td.col-ours {
+      background: rgba(6, 78, 59, 0.18);
+      border-left: 1px solid var(--border-emerald);
+      border-right: 1px solid var(--border-emerald);
+    }
+
+    .comp-table th.col-ours {
+      color: #6ee7b7;
+      font-weight: 900;
+    }
+
+    /* Architecture Split Blueprint */
+    .arch-diagram {
+      margin-top: 28px;
+      background: rgba(8, 14, 26, 0.95);
+      border: 1px solid var(--border-cyan);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .arch-columns {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .arch-box {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .arch-connector {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--accent-gold);
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    /* 180-Degree Triptych Mockup */
+    .triptych-showcase {
+      margin: 28px 0;
+      display: grid;
+      grid-template-columns: 0.85fr 1.3fr 0.85fr;
+      gap: 14px;
+      perspective: 1100px;
+    }
+
+    .screen-wing {
+      background: linear-gradient(180deg, rgba(14, 25, 45, 0.96), rgba(8, 15, 28, 0.96));
+      border: 1px solid var(--border-cyan);
+      border-radius: 11px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .screen-left {
+      transform: rotateY(8deg);
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+
+    .screen-center {
+      border-color: var(--accent-gold);
+      box-shadow: 0 16px 44px rgba(250, 204, 21, 0.13);
+    }
+
+    .screen-right {
+      transform: rotateY(-8deg);
+      border-color: rgba(52, 211, 153, 0.48);
+    }
+
+    .wing-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    /* TOC Replacement Impact Strip */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .impact-card {
+      background: rgba(11, 19, 35, 0.94);
+      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 16px;
+    }
+
+    .impact-old {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-crimson);
+      text-decoration: line-through;
+    }
+
+    .impact-new {
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--accent-emerald);
+      margin: 4px 0;
+    }
+
+    /* 5-Step Operational Flow */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .flow-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .flow-step-idx {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .flow-step h4 {
+      font-size: 13.8px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .flow-step p {
+      font-size: 12.2px;
+      color: var(--text-secondary);
+    }
+
+    footer.site-footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .arch-columns,
+      .triptych-showcase,
+      .impact-grid,
+      .flow-steps,
+      .telemetry-strip {
+        grid-template-columns: 1fr;
+      }
+      .screen-left,
+      .screen-right {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark">C×O</div>
+        <div>
+          <span class="brand-title">CARDINAL × ORDINAL</span>
+          <span class="brand-sub">STOCHASTIC WAR ENGINE &amp; SPATIAL XR COMMAND POST · v0.1.0-alpha</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#deficiencies">1. Deficiencies</a>
+        <a href="#existing-solutions">2. Existing Solutions</a>
+        <a href="#dod-benchmark">U.S. DoD Benchmark</a>
+        <a href="#cardinal-engine">3. Cardinal Engine</a>
+        <a href="#ordinal-xr">4. Ordinal VR/MR TOC</a>
+        <a href="#workflow">5. Operational Flow</a>
+        <a href="#trial-roadmap" style="color:var(--accent-emerald); font-weight:800;">6. Trial Roadmap</a>
+      </nav>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a href="/docs" class="btn btn-outline">📄 Engine API</a>
+        <a href="/" class="btn btn-primary">⚔️ Launch Command Suite →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">⚡ Next-Generation Military Planning, Validation &amp; Spatial C2</div>
+        <h1>
+          <span class="grad-cyan">Mathematical Validation</span> Before H-Hour.<br />
+          <span class="grad-gold">A Full Command Post</span> Inside Any Headset.
+        </h1>
+        <p class="hero-lead">
+          Today's commanders plan on static 2D slides, validate against single-point assumptions, and deploy inside vulnerable, multi-million-dollar tented command posts.
+          <b>Cardinal × Ordinal</b> pairs a GPU-accelerated hybrid deterministic-stochastic war simulation engine with a 180° VR/MR spatial command post for Meta Quest 3 and next-gen smart glasses.
+        </p>
+        <div class="hero-ctas">
+          <a href="/" class="btn btn-primary">🥽 Launch Live 5-Mode Command Suite →</a>
+          <a href="#cardinal-engine" class="btn btn-gold">🎲 Part I: Cardinal Engine</a>
+          <a href="#ordinal-xr" class="btn btn-outline">🖥️ Part II: Ordinal XR Command Post</a>
+        </div>
+        <div class="telemetry-strip">
+          <div class="stat-chip">
+            <div class="stat-val" style="color:#38bdf8;">9,000+</div>
+            <div class="stat-lbl">GPU Monte Carlo Sims in ~400 ms</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-val" style="color:#34d399;">617+</div>
+            <div class="stat-lbl">6-Domain Platforms + Classified DB</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-val" style="color:#facc15;">Plt → CHOD</div>
+            <div class="stat-lbl">10-Seat Multi-Echelon Hierarchy</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-val" style="color:#a78bfa;">~$500</div>
+            <div class="stat-lbl">COTS Headset vs $5M+ Field TOC</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Multi-COA Stochastic Envelope Widget -->
+      <div class="hero-console" aria-label="Interactive Stochastic Simulation Preview">
+        <div class="console-top">
+          <span class="console-tag">🎲 LIVE PREVIEW · CARDINAL MONTE CARLO COA ENVELOPE</span>
+          <span style="font-family:var(--mono); font-size:10px; color:#34d399;">Philox-4x32-10 · WebGPU</span>
+        </div>
+        <div class="coa-pills" id="heroCoaTabs">
+          <button type="button" class="coa-pill active" data-coa="0">MLCOA-1 Two-Belt</button>
+          <button type="button" class="coa-pill" data-coa="1">MDCOA-2 Flank Blitz</button>
+          <button type="button" class="coa-pill" data-coa="2">A2AD-3 Bridge Blow</button>
+          <button type="button" class="coa-pill" data-coa="3">AMBUSH-4 MSR Cut</button>
+          <button type="button" class="coa-pill" data-coa="4">EW-QRF-5 Blackout</button>
+        </div>
+        <canvas id="heroSimCanvas" width="520" height="185"></canvas>
+        <div class="console-readout">
+          <div class="readout-cell">
+            <div style="color:#94a3b8; font-size:9px;">WIN PROBABILITY</div>
+            <div id="heroWinVal" style="font-size:15px; font-weight:900; color:#34d399;">88.4%</div>
+          </div>
+          <div class="readout-cell">
+            <div style="color:#94a3b8; font-size:9px;">SURVIVAL (P10–P90)</div>
+            <div id="heroSurvVal" style="font-size:14px; font-weight:900; color:#38bdf8;">71% – 91%</div>
+          </div>
+          <div class="readout-cell">
+            <div style="color:#94a3b8; font-size:9px;">TOP FAILURE DRIVER</div>
+            <div id="heroAttrVal" style="font-size:10.5px; font-weight:800; color:#fde047;">Phase I Crossing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 1: TODAY'S DEFICIENCIES ==================== -->
+  <section id="deficiencies" class="page-sec">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-crimson);">01 // THE PROBLEM SPACE</span>
+        <h2>Today's Deficiencies in Battle Planning, Plan Validation &amp; War-Gaming</h2>
+        <p>
+          Modern multi-domain conflict unfolds at machine speed — with loitering drone swarms, electronic warfare blackouts, and mobile precision fires — yet commanders are still forced to plan, validate, and command using workflows and physical footprints designed decades ago.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-deficiency">
+          <span class="card-icon">📑</span>
+          <h3>1. Static 2D Planning &amp; Multi-Day Staff Friction</h3>
+          <p>
+            Battle plans are still drafted on flat 2D map overlays, PowerPoint slides, and static sync-matrix spreadsheets. Visualizing complex 3D terrain line-of-sight masking, amphibious beaching windows, and multi-echelon timing dependencies across Platoon-to-Theater scales requires days of manual staff labor.
+          </p>
+          <ul>
+            <li>High cognitive friction translates complex doctrine into wordy, hard-to-rehearse orders.</li>
+            <li>Subordinate commanders struggle to rehearse dynamic contingencies before crossing the Line of Departure.</li>
+          </ul>
+        </div>
+
+        <div class="card card-deficiency">
+          <span class="card-icon">🎯</span>
+          <h3>2. Single-Outcome Validation Bias ("Soft-Testing" Blindness)</h3>
+          <p>
+            Traditional COA analysis typically tests a plan once against a single assumed "Most Likely" enemy template. Real combat is governed by compounding stochastic friction: C2 jamming spikes, prematurely blown bridges, unmasked depth reserves, and precision munition exhaustion.
+          </p>
+          <ul>
+            <li>A plan that succeeds in one deterministic walkthrough may harbor a 45% catastrophic collapse rate under an aggressive flank counter-blitz (`MDCOA`).</li>
+            <li>Commanders lack quantitative unit- and phase-level failure attribution before committing forces.</li>
+          </ul>
+        </div>
+
+        <div class="card card-deficiency">
+          <span class="card-icon">🎲</span>
+          <h3>3. Slow, Subjective Manual War-Gaming &amp; Pausing Artifacts</h3>
+          <p>
+            Tabletop matrix kriegsspiels rely on human umpires and manual turn resolution, taking hours to adjudicate minutes of combat. Conversely, simplified digital training aids either pause the war while awaiting commander pop-up inputs or flatten military C2 into instant arcade "click-to-move" reactions.
+          </p>
+          <ul>
+            <li>Real wars never pause while a commander deliberates a time-critical ground intelligence report.</li>
+            <li>Training new officers requires authentic 5-element FRAGO latency, momentum, entrenchment, fatigue, and Fog-of-War uncertainty.</li>
+          </ul>
+        </div>
+
+        <div class="card card-deficiency">
+          <span class="card-icon">⛺</span>
+          <h3>4. Bulky, Fragile, Multi-Million-Dollar Physical Command Posts</h3>
+          <p>
+            Deploying a conventional brigade or division Tactical Operations Center (TOC) requires truckloads of expandable shelters, diesel generators, projector walls, server racks, and physical sand tables — requiring hours to set up and tear down.
+          </p>
+          <ul>
+            <li>Massive electromagnetic, acoustic, and thermal signatures turn stationary command posts into high-priority targets within minutes of radiating.</li>
+            <li>Co-locating senior staffs in a single physical tent creates catastrophic single-point survivability risk.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: EXISTING SOLUTIONS ==================== -->
+  <section id="existing-solutions" class="page-sec">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-gold);">02 // LANDSCAPE ANALYSIS</span>
+        <h2>Existing Solutions — And Why None Bridge the Gap</h2>
+        <p>
+          Current military and commercial offerings force an unacceptable trade-off between tactile spatial intuition, doctrinal &amp; stochastic rigor, computational speed, and field deployability.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-icon">🏜️</span>
+          <h3>Physical Sand Models &amp; Tabletop Kriegsspiel</h3>
+          <p>
+            Used for centuries to brief terrain and phase lines around a physical pit. Offers natural 3D shared sightlines for commanders standing around the table, <b>but</b> zero physics computation, zero automated enemy OODA reactions, zero Monte Carlo validation, and zero remote dispersal.
+          </p>
+          <div class="badge-row">
+            <span class="tech-pill" style="color:#fca5a5;">0 Stochastic Runs</span>
+            <span class="tech-pill" style="color:#fca5a5;">Manual Umpires</span>
+            <span class="tech-pill" style="color:#fca5a5;">Co-Located Only</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="card-icon">🖥️</span>
+          <h3>Legacy Constructive Simulators (JTLS / OneSAF / JCATS)</h3>
+          <p>
+            Built in the 1990s–2000s for specialized simulation centers. Rich entity tables, <b>but</b> gated behind labyrinthine 2D desktop menus requiring weeks of contractor setup, single-threaded architectures unable to run 10,000-rollout GPU COA sweeps in sub-second real time, and tied to fixed server rooms.
+          </p>
+          <div class="badge-row">
+            <span class="tech-pill" style="color:#fde047;">Operator-Heavy</span>
+            <span class="tech-pill" style="color:#fca5a5;">No Sub-Second GPU MC</span>
+            <span class="tech-pill" style="color:#fca5a5;">Fixed Sim Centers</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="card-icon">🎮</span>
+          <h3>Commercial RTS &amp; Entertainment Wargames</h3>
+          <p>
+            Intuitive, fast-paced interfaces that anyone can pick up in minutes, <b>but</b> fundamentally unsuitable for military training or operational validation: instant zero-latency unit obedience, omniscient or binary visibility, scalar hitpoints, and no doctrinal chain-of-command or staff processes.
+          </p>
+          <div class="badge-row">
+            <span class="tech-pill" style="color:#6ee7b7;">High Playability</span>
+            <span class="tech-pill" style="color:#fca5a5;">Zero C2 Friction</span>
+            <span class="tech-pill" style="color:#fca5a5;">Non-Doctrinal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comprehensive Comparison Matrix -->
+      <div class="matrix-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Capability Dimension</th>
+              <th>Physical Sand Models</th>
+              <th>Legacy Defense Simulators</th>
+              <th>Commercial RTS Games</th>
+              <th class="col-ours">CARDINAL × ORDINAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Stochastic Multi-COA Validation</b></td>
+              <td>None (manual walkthrough)</td>
+              <td>Hours per batch run</td>
+              <td>None (single playthrough)</td>
+              <td class="col-ours"><b>9,000+ GPU Monte Carlo runs across 6 Enemy COAs in ~400 ms</b></td>
+            </tr>
+            <tr>
+              <td><b>Combat &amp; C2 Realism</b></td>
+              <td>Subjective umpire rules</td>
+              <td>High, brittle scripting</td>
+              <td>Arcade instant click-to-move</td>
+              <td class="col-ours"><b>Weibull C2 lag, 5-element FRAGOs, Markov suppression, precision vs basic ammo</b></td>
+            </tr>
+            <tr>
+              <td><b>Usability (Cadet to General)</b></td>
+              <td>Simple but manual</td>
+              <td>Requires dedicated operators</td>
+              <td>Accessible to gamers</td>
+              <td class="col-ours"><b>5-Cell AI Staff Automation lets novices command with full doctrinal depth</b></td>
+            </tr>
+            <tr>
+              <td><b>Multi-Echelon Chain of Command</b></td>
+              <td>Ad-hoc around table</td>
+              <td>Heavy network setup</td>
+              <td>Flat single commander</td>
+              <td class="col-ours"><b>10-Seat Plt → CHOD tree; Stochastic Bots fill unoccupied seats seamlessly</b></td>
+            </tr>
+            <tr>
+              <td><b>Command Post Footprint &amp; Cost</b></td>
+              <td>Physical room / tent</td>
+              <td>Dedicated sim facility ($M+)</td>
+              <td>Desktop PC monitor</td>
+              <td class="col-ours"><b>180° 3-Screen Virtual TOC + 3D Sand Table in ~$500 VR/MR Headset</b></td>
+            </tr>
+            <tr>
+              <td><b>Air-Gapped / Offline Field Operation</b></td>
+              <td>Yes (no compute)</td>
+              <td>Requires server rack</td>
+              <td>PC only</td>
+              <td class="col-ours"><b>Dual-Target: Enterprise GPU Server OR 100% On-Device ARM64 Headset Engine</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- U.S. DoD & Global Defense-Tech Benchmark Subsection -->
+      <div id="dod-benchmark" style="margin-top: 56px; padding-top: 44px; border-top: 1px dashed rgba(250, 204, 21, 0.32);">
+        <div class="sec-header" style="margin-bottom: 26px;">
+          <span class="sec-num" style="color:var(--accent-cyan);">02B // U.S. DoD &amp; DEFENSE-TECH BENCHMARK</span>
+          <h3 style="font-size: clamp(21px, 2.5vw, 30px); font-weight: 900; line-height: 1.2; margin-bottom: 10px;">
+            Doesn't the U.S. Military Already Have This? <span style="color:var(--accent-gold);">Only in Disconnected Multi-Billion-Dollar Silos.</span>
+          </h3>
+          <p>
+            Across DARPA, the U.S. Army, USAF, and leading defense primes, individual pieces of this vision exist — and stitching them together is one of the Pentagon's top R&amp;D priorities. Yet today those capabilities remain fractured across <b>four incompatible silos</b>, none of which deliver a unified, zero-puckster GPU war engine + offline-capable COTS spatial command post.
+          </p>
+        </div>
+
+        <div class="matrix-wrap" style="margin-top: 18px;">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Benchmark Dimension</th>
+                <th>Constructive Simulators<br /><span style="color:#94a3b8; font-weight:600; text-transform:none;">OneSAF · AFSIM · JCATS · CMO Pro</span></th>
+                <th>DARPA AI Wargaming<br /><span style="color:#94a3b8; font-weight:600; text-transform:none;">DARPA SCEPTER</span></th>
+                <th>Live AI C2 Fabrics<br /><span style="color:#94a3b8; font-weight:600; text-transform:none;">Palantir Maven · Anduril Lattice</span></th>
+                <th>Military XR &amp; Terrain<br /><span style="color:#94a3b8; font-weight:600; text-transform:none;">Army STE · SBMC / EagleEye (IVAS)</span></th>
+                <th class="col-ours">CARDINAL × ORDINAL<br /><span style="color:#a7f3d0; font-weight:700; text-transform:none;">Unified Engine + Spatial TOC</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Core Design Center</b></td>
+                <td>Entity-level constructive exercises in fixed sim centers</td>
+                <td>R&amp;D reduced-order AI &amp; Monte Carlo COA discovery</td>
+                <td>Live ISR sensor fusion &amp; real-time kill-chain routing</td>
+                <td>3D terrain streaming &amp; dismounted soldier AR/NVG HUDs</td>
+                <td class="col-ours"><b>End-to-end COA validation, multi-echelon wargaming &amp; 180° VR/MR TOC</b></td>
+              </tr>
+              <tr>
+                <td><b>Stochastic Multi-COA Speed</b></td>
+                <td>Minutes to hours on multi-node CPU clusters</td>
+                <td>Fast reduced-order sweeps on institutional server racks</td>
+                <td>Not a constructive stochastic physics simulator</td>
+                <td>Visualizer / training runtime only (no COA sweep lab)</td>
+                <td class="col-ours"><b>Sub-second (~300–400 ms) WGSL GPU compute shader across 6 Enemy COAs</b></td>
+              </tr>
+              <tr>
+                <td><b>Planning ↔ Execution Physics Parity</b></td>
+                <td>Execution only (no sub-second pre-H-Hour COA matrix)</td>
+                <td>Two-model gap: abstract AI explorer hands off to AFSIM/OneSAF</td>
+                <td>Live operational telemetry pipe, not constructive physics</td>
+                <td>Depends on external constructive back-end</td>
+                <td class="col-ours"><b>Zero model drift: GPU Monte Carlo &amp; live continuous battle share one kernel</b></td>
+              </tr>
+              <tr>
+                <td><b>"Puckster" Staffing Overhead</b></td>
+                <td>15–50+ trained operators required to drive subordinate units</td>
+                <td>Research scientists &amp; red-team analysts</td>
+                <td>Brigade/Division intelligence &amp; fires cells</td>
+                <td>Exercise control (EXCON) staff required</td>
+                <td class="col-ours"><b>Zero pucksters: FOW-gated doctrinal BOT SOPs staff every open Plt→CHOD seat</b></td>
+              </tr>
+              <tr>
+                <td><b>Hardware Cost &amp; Field Portability</b></td>
+                <td>Dedicated server rooms &amp; 2D workstation rows ($M+)</td>
+                <td>Classified cloud / server cluster infrastructure</td>
+                <td>Ruggedized server kits &amp; multi-monitor tented TOCs</td>
+                <td>Custom ruggedized helmets ($20k–$50k+/unit) + server tether</td>
+                <td class="col-ours"><b>~$500 COTS Meta Quest 3 / OpenXR glasses + offline ARM64 on-device engine</b></td>
+              </tr>
+              <tr>
+                <td><b>Sovereign / Non-ITAR Control</b></td>
+                <td>U.S. Gov / ITAR export-controlled</td>
+                <td>Classified / U.S.-only DARPA program</td>
+                <td>U.S. prime vendor stack &amp; strict export licensing</td>
+                <td>U.S. DoD GFE / ITAR-restricted</td>
+                <td class="col-ours"><b>100% clean-room sovereign Rust + OpenXR; air-gapped on-prem for allied MoDs</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top: 22px;">
+          <div class="card card-cardinal">
+            <span class="card-icon">🧬</span>
+            <h3>1. One Physics Kernel — From GPU Monte Carlo to Live War</h3>
+            <p>
+              Even DARPA's flagship <b>SCEPTER</b> pipeline separates fast reduced-order COA exploration from slow constructive validation in <b>AFSIM</b> or <b>OneSAF</b>, introducing translation friction and model drift. <b>Cardinal</b> compiles the exact same stochastic attrition, precision-munition depletion, 3-regime amphibious kinematics, consolidation deadlines, and FOW-gated BOT OODA rules across its WGSL GPU compute shader, multi-core CPU engine, and continuous real-time war server.
+            </p>
+          </div>
+
+          <div class="card card-ordinal">
+            <span class="card-icon">🛡️</span>
+            <h3>2. Sovereign, Non-ITAR &amp; Zero-Puckster Accessibility</h3>
+            <p>
+              Allied defense ministries (such as Singapore's SAF and European/Asian forces) cannot upload classified national OPlans into foreign-controlled clouds or staff 40-operator sim centers for every battalion rehearsal. <b>Cardinal × Ordinal</b> runs 100% air-gapped on sovereign hardware — down to an offline standalone headset APK — while autonomous doctrinal BOTs let a single commander or competitive staff fight an entire theater immediately.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: OUR SOLUTION PART I — CARDINAL ==================== -->
+  <section id="cardinal-engine" class="page-sec">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-cyan);">03 // OUR SOLUTION — PART I</span>
+        <h2><span style="color:var(--accent-cyan);">CARDINAL</span>: The GPU-Accelerated Stochastic War Simulation Engine</h2>
+        <p>
+          Built in Rust and WebGPU (`Vulkan` / `Metal`), <b>Cardinal</b> cleanly separates the <b>deterministic</b> physics and doctrine of warfare from its irreducible <b>stochastic</b> uncertainties — deployable standalone to power any defense frontend, planning tool, or embedded headset.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-cardinal">
+          <span class="card-icon">🗺️</span>
+          <h3>Deterministic Physics, GIS &amp; Doctrine Library</h3>
+          <p>
+            Every battle begins from reconcilable numerical terrain vectors and authentic military orders of battle:
+          </p>
+          <ul>
+            <li><b>Real Topographic &amp; Bathymetric DEMs:</b> SRTM land elevation, NOAA ETOPO ocean bathymetry, 3D urban buildings, 4/3 spherical-Earth radar horizon, and Dijkstra land/maritime flow fields.</li>
+            <li><b>617+ Platforms, 25+ Armed Forces &amp; Classified Overrides:</b> All 6 warfare domains (Land, Amphibious, Rotary/UAS, Fixed-Wing/AEW&amp;C CEC, Surface Naval, and 3D `WOA23` Thermocline Submarines) plus local SQLite classified G2 overrides.</li>
+            <li><b>Multi-Mount &amp; Finite-ToF Weapons:</b> Dual kinetic/ATGM mounts, multi-spectral RF/EO-IR/Sonar signatures, finite Time-of-Flight salvo wave packets, and airbase runway cratering/RRR.</li>
+          </ul>
+        </div>
+
+        <div class="card card-cardinal">
+          <span class="card-icon">📈</span>
+          <h3>Continuous Markov Evolution (`S_t → S_{t+1}`)</h3>
+          <p>
+            Filing a Battle Plan formally declares war and starts an un-pausable 250 ms periodic Markov state-evolution process:
+          </p>
+          <ul>
+            <li><b>Decoupled Visibility vs. Firing Range:</b> Forward Recce &amp; LRRP teams (`1.55×` stealth optics) unmask enemy dispositions and activities (`intel_tier 0 → 1 → 2`) long before weapon engagement.</li>
+            <li><b>Bidirectional FOW BOT OODA:</b> Unoccupied enemy <i>and</i> friendly subordinate/superior BOT seats react strictly to their own Fog-of-War contacts (`SOP-FIRES-02`, `SOP-DEF-08`, `SOP-RES-07`).</li>
+            <li><b>Stochastic Combat:</b> `Philox-4x32-10` PRNG, Weibull C2 friction, binomial SAM/salvo intercepts, 3-state Markov suppression, and fatigue accumulation.</li>
+          </ul>
+        </div>
+
+        <div class="card card-cardinal">
+          <span class="card-icon">⚡</span>
+          <h3>Multi-COA GPU Monte Carlo Validation &amp; Dual-Target Core</h3>
+          <p>
+            Before committing lives or resources, commanders stress-test their Battle Plan across thousands of parallel futures:
+          </p>
+          <ul>
+            <li><b>Mapless Multi-COA Matrix:</b> Evaluates 6 spatial &amp; force-ratio Enemy COAs (Two-Belt Depth, Flank Counter-Blitz, A2/AD Bridge Blow, Monsoon ATGM Web, EW + Corps QRF, Citadel Delay) in sub-second GPU batches.</li>
+            <li><b>Tornado Failure Attribution:</b> Pinpoints which exact friendly unit, phase, or logistics link caused failed rollouts.</li>
+            <li><b>`cardinal-server` + `cardinal-lite`:</b> Identical bit-compatible math on multi-GPU Linux servers and embedded Quest 3 ARM64 (`libcardinal_lite.so`).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Dual-Target Architecture Diagram -->
+      <div class="arch-diagram">
+        <div style="font-family:var(--mono); font-size:11px; font-weight:900; color:#7dd3fc; margin-bottom:14px; letter-spacing:0.06em;">
+          🔧 UNIFIED RUST WORKSPACE · BIT-IDENTICAL CPU / GPU DETERMINISTIC-STOCHASTIC PARITY
+        </div>
+        <div class="arch-columns">
+          <div class="arch-box" style="border-color:var(--border-cyan);">
+            <div style="font-family:var(--mono); font-size:11.5px; font-weight:900; color:#38bdf8; margin-bottom:6px;">🖥️ CARDINAL-SERVER (GPU / TACTICAL CLOUD &amp; LAN)</div>
+            <p style="font-size:12.8px; color:var(--text-secondary);">
+              Deploys on Linux (`Vulkan` NVIDIA/AMD) or macOS (`Metal`) servers. Powers 30,000-rollout GPU Monte Carlo COA matrices, SQLite WAL persistent active wars &amp; sequenced FRAGO journals, per-seat Fog-of-War culled WebSockets (`/v1/ws`), and Neural Higher-HQ Audio/Video Briefings.
+            </p>
+            <div class="badge-row">
+              <span class="tech-pill">cardinal-gpu (WGSL)</span>
+              <span class="tech-pill">SQLite WAL</span>
+              <span class="tech-pill">OpenAPI REST + WS</span>
+            </div>
+          </div>
+
+          <div class="arch-connector">
+            <span>◀── Philox-4x32-10 ──▶</span>
+            <span style="padding:5px 10px; border:1px solid var(--border-gold); border-radius:6px; background:rgba(250,204,21,0.12);">100% Bit-Compatible<br/>Shared `cardinal-core`</span>
+            <span>◀── Hybrid Failover ──▶</span>
+          </div>
+
+          <div class="arch-box" style="border-color:var(--border-emerald);">
+            <div style="font-family:var(--mono); font-size:11.5px; font-weight:900; color:#34d399; margin-bottom:6px;">🥽 CARDINAL-LITE (EMBEDDED ON-HEADSET ARM64)</div>
+            <p style="font-size:12.8px; color:var(--text-secondary);">
+              Compiles directly into the headset (`libcardinal_lite.so` C-ABI FFI &amp; on-device Android ARM64 service) bounded to 3–4 worker threads on Snapdragon XR2 Gen 2 — delivering air-gapped live wargaming, deterministic rollout replay, and offline COA sweeps while preserving 90 Hz stereo XR rendering.
+            </p>
+            <div class="badge-row">
+              <span class="tech-pill">cardinal-ffi (C-ABI)</span>
+              <span class="tech-pill">aarch64-linux-android</span>
+              <span class="tech-pill">Zero-Network Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: OUR SOLUTION PART II — ORDINAL ==================== -->
+  <section id="ordinal-xr" class="page-sec">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-gold);">04 // OUR SOLUTION — PART II</span>
+        <h2><span style="color:var(--accent-gold);">ORDINAL</span>: VR/MR Headset &amp; Smart-Glasses Replacement for Bulky, Expensive Command Posts</h2>
+        <p>
+          <b>Ordinal</b> transforms an off-the-shelf Meta Quest 3 or OpenXR/WebXR optical smart glasses into a complete, zero-footprint 180° Tactical Operations Center — giving every commander from Platoon Leader to President an "overseeing giant" view of the living battlefield anywhere on Earth.
+        </p>
+      </div>
+
+      <!-- 180-Degree 3-Screen Virtual TOC Visualization -->
+      <div class="triptych-showcase">
+        <div class="screen-wing screen-left">
+          <span class="wing-label" style="color:#38bdf8;">◀ LEFT WING SCREEN · G2 / G3 BRIEFING &amp; ORBAT</span>
+          <h3 style="font-size:15.5px; margin-bottom:7px;">Intelligence, Storyline VTC &amp; Force Readiness</h3>
+          <p style="font-size:12.8px; color:var(--text-secondary);">
+            Displays Higher-HQ Officer Audio/Video Briefings with phoneme-synced visemes, live Blue vs. Red ORBAT readiness, separate precision vs. basic munition gauges, fuel &amp; fatigue meters, and 1-click 5-Cell AI Staff Automation toggles.
+          </p>
+        </div>
+
+        <div class="screen-wing screen-center">
+          <span class="wing-label" style="color:#facc15;">▲ CENTER VOLUMETRIC TABLE · "OVERSEEING GIANT" 3D TERRAIN</span>
+          <h3 style="font-size:16.5px; margin-bottom:7px;">Multi-Echelon Holographic Sand Model (MR Desk or Full VR)</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">
+            Anchors a real-world SRTM 3D topographic &amp; satellite terrain model directly onto any physical desk via Mixed-Reality Passthrough (`immersive-ar`) or inside a 6DoF VR Command Bunker. Automatically adapts visual resolution: individual vehicles, squads, and weapon arcs for <b>Platoon/Company</b> commanders; brigades, IADS domes, and theater axes for <b>Army/CHOD/President</b>.
+          </p>
+        </div>
+
+        <div class="screen-wing screen-right">
+          <span class="wing-label" style="color:#34d399;">RIGHT WING SCREEN · LIVE C2 &amp; EXECUTIVE DECISIONS ▶</span>
+          <h3 style="font-size:15.5px; margin-bottom:7px;">Non-Pausing Decision Feed &amp; 5-Element FRAGO C2</h3>
+          <p style="font-size:12.8px; color:var(--text-secondary);">
+            Streams time-critical ground-intel dilemmas with live countdown bars (hovering highlights the reporting unit on the 3D map; expired windows grey out cleanly into ground-commander initiative without ever pausing the war) alongside structured 5-element Change-Order (`FRAGO`) issuance and AAR analytics.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-ordinal">
+          <span class="card-icon"> dispersed </span>
+          <h3>🌐 Distributed Survivability &amp; Multi-Echelon PvP</h3>
+          <p>
+            Instead of concentrating 40 staff officers inside one vulnerable tent, commanders connect from dispersed vehicles, bunkers, or underground HQs over tactical LAN or encrypted WAN. Up to 10 human seats (`CHOD` → `Army` → `Brigade` → `Company` → `Platoon`) collaborate in real time with server-side per-seat Fog-of-War anti-cheat culling.
+          </p>
+        </div>
+
+        <div class="card card-ordinal">
+          <span class="card-icon">🤖</span>
+          <h3>🎖️ Military Depth, Novice-to-Esports Accessibility</h3>
+          <p>
+            Ordinal never dumbs down battlefield physics. Instead, composable <b>AI Staff Battle-Process Automation</b> handles fire-support smoke coordination, obstacle breach sequencing, farp convoys, and reserve triggers — letting cadets, civilian analysts, and competitive wargamers operate like seasoned generals.
+          </p>
+        </div>
+
+        <div class="card card-ordinal">
+          <span class="card-icon">🥽</span>
+          <h3>🕶️ Hardware-Agnostic OpenXR &amp; Smart-Glasses Ready</h3>
+          <p>
+            Built on open WebXR (`immersive-ar` / `immersive-vr`) plus a native Unity 6 C# SDK (`com.ordinal.cardinal-sdk`), Ordinal runs today on <b>Meta Quest 3</b> (standalone or USB/Wi-Fi GPU-tethered) and scales seamlessly onto open-ecosystem XR headsets ( Pico 4 Ultra, Monado Linux OpenXR) and lightweight optical AR glasses.
+          </p>
+        </div>
+      </div>
+
+      <!-- Physical Command Post vs Ordinal Headset Impact Metrics -->
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div style="font-size:11px; font-weight:800; color:#fde047;">DEPLOYMENT &amp; TEARDOWN</div>
+          <div class="impact-old">3–6 Hours (Tent + Generators)</div>
+          <div class="impact-new">&lt; 30 Seconds</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);">Put on headset in a vehicle or bunker; anchor 3D sand table instantly.</div>
+        </div>
+        <div class="impact-card">
+          <div style="font-size:11px; font-weight:800; color:#fde047;">PHYSICAL FOOTPRINT</div>
+          <div class="impact-old">3+ Trucks, Trailers &amp; Video Walls</div>
+          <div class="impact-new">515 g Headset</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);">Fits inside a standard assault pack with internal battery &amp; offline ARM64 core.</div>
+        </div>
+        <div class="impact-card">
+          <div style="font-size:11px; font-weight:800; color:#fde047;">EM &amp; THERMAL SIGNATURE</div>
+          <div class="impact-old">High-Value Concentric Target</div>
+          <div class="impact-new">Dispersed &amp; Resilient</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);">No single tent to strike; chain of command survives node loss seamlessly.</div>
+        </div>
+        <div class="impact-card">
+          <div style="font-size:11px; font-weight:800; color:#fde047;">UNIT HARDWARE COST</div>
+          <div class="impact-old">$2,000,000 – $10,000,000+</div>
+          <div class="impact-new">~$500 COTS</div>
+          <div style="font-size:11.5px; color:var(--text-secondary);"> Democratizes brigade-level planning tools down to every platoon leader.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: END-TO-END WORKFLOW & LAUNCH CTA ==================== -->
+  <section id="workflow" class="page-sec">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-emerald);">05 // DOCTRINAL WORKFLOW</span>
+        <h2>From Blank Map to Validated Plan to Live Rehearsal in Five Steps</h2>
+        <p>
+          Whether training a new platoon commander, stress-testing a theater campaign plan, or competing head-to-head in a 10-seat multiplayer exercise, Cardinal × Ordinal enforces a crisp, repeatable command loop.
+        </p>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-idx">STEP 01</div>
+          <h4>Theater, Role &amp; Storyline</h4>
+          <p>Choose Attack or Defend, global SRTM theater, command rank (`Plt` to `CHOD`), nations, and receive a neural Higher-HQ video/audio mission briefing with consolidation deadlines.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-idx">STEP 02</div>
+          <h4>Library Template or Scratch Plan</h4>
+          <p>Select a ranked doctrinal plan from the 3-Tier Battle Plans Library or author a 5-part multi-domain plan from scratch; save work-in-progress Drafts separately.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-idx">STEP 03</div>
+          <h4>Multi-COA Monte Carlo Lab</h4>
+          <p>Run 9,000+ GPU simulations across 6 spatial &amp; force-ratio Enemy COAs, inspect P10–P90 survival bands and Unit/Phase Failure Attribution, and refine weak links.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-idx">STEP 04</div>
+          <h4>File Plan &amp; Command Live War</h4>
+          <p>Formally file the Battle Plan to declare war. Issue 5-element FRAGOs and resolve time-critical right-panel intel dilemmas while continuous Markov combat evolves.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-idx">STEP 05</div>
+          <h4>Auto-AAR &amp; Leadership Scoreboard</h4>
+          <p>Review automated doctrinal grading, force-exchange &amp; deadline metrics, officer debrief video, and enemy-difficulty-weighted Leadership Scoreboard rankings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: 3-STAGE OPERATIONAL TRIAL & DEPLOYMENT ROADMAP ==================== -->
+  <section id="trial-roadmap" class="page-sec" style="border-bottom:none;">
+    <div class="container">
+      <div class="sec-header">
+        <span class="sec-num" style="color:var(--accent-emerald);">06 // PHASED ADOPTION &amp; TRIAL ROADMAP</span>
+        <h2>Three-Stage Operational Trial Roadmap: <span style="color:var(--accent-emerald);">Training Courses</span> → <span style="color:var(--accent-gold);">Map Planning Exercises</span> → <span style="color:var(--accent-cyan);">Live War Games</span></h2>
+        <p>
+          Rather than demanding a rip-and-replace of brigade command posts on day one, <b>Cardinal × Ordinal</b> validates operational trust in three progressive institutional trials — with engineering priority concentrated today on making <b>Stage 01 (Commander Training Courses)</b> and <b>Stage 02 (Map Planning Exercises)</b> decisively superior to every legacy military simulator.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <!-- STAGE 1: COMMANDER TRAINING COURSES -->
+        <div class="card" style="border-top:4px solid var(--accent-emerald); border-color:rgba(52,211,153,0.45); background:linear-gradient(180deg,rgba(6,78,59,0.22),rgba(13,22,39,0.92));">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="tech-pill" style="border-color:#34d399; color:#6ee7b7; background:rgba(6,78,59,0.45);">STAGE 01 · ACTIVE PRIORITY</span>
+            <span style="font-size:22px;">🎓</span>
+          </div>
+          <h3>1. Commander Training Courses</h3>
+          <p>
+            Deployed first inside <b>Officer Cadet Schools, Company/Battalion Tactics Courses, and Command &amp; Staff Colleges</b> so individual officers master 6-domain combined-arms synchronization without a 40-person sim-center support crew.
+          </p>
+          <ul>
+            <li><b>Standardized Exam-Seed Syllabus:</b> 4 progressive modules (`OCS / CTC-101` to unassisted `CSC-308` Joint Kill-Web &amp; `CSC-312` Reverse-Slope Defense) locked to benchmark stochastic seeds.</li>
+            <li><b>Automated Directing-Staff (DS) Grading:</b> Evaluates student plans across 6 Enemy COAs (`MLCOA` + `MDCOA`), enforcing casualty ceilings, 6-principle doctrinal rubrics, and assisted vs. unassisted exam rules.</li>
+            <li><b>Live SQLite Syndicate Cohort Gradebook:</b> Instructors track every student officer's DS score, `MDCOA` survival floor, and automated remedial coaching in one view.</li>
+          </ul>
+          <div class="badge-row">
+            <span class="tech-pill" style="color:#6ee7b7;">0 Pucksters Needed</span>
+            <span class="tech-pill">DS Cohort Gradebook</span>
+            <span class="tech-pill">VTC Officer AAR</span>
+          </div>
+        </div>
+
+        <!-- STAGE 2: MAP PLANNING EXERCISES (MAPEX) -->
+        <div class="card" style="border-top:4px solid var(--accent-gold); border-color:rgba(250,204,21,0.48); background:linear-gradient(180deg,rgba(120,53,15,0.22),rgba(13,22,39,0.92));">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="tech-pill" style="border-color:#facc15; color:#fef08a; background:rgba(120,53,15,0.45);">STAGE 02 · ACTIVE PRIORITY</span>
+            <span style="font-size:22px;">🗺️</span>
+          </div>
+          <h3>2. Map Planning Exercises (MAPEX)</h3>
+          <p>
+            Graduates from classrooms into <b>Brigade, Division, and JTF Staff Map Planning Exercises (MDMP Steps 3–6)</b> — replacing static PowerPoint COA overlays and single-outcome tabletop adjudication with quantitative stochastic COA comparison.
+          </p>
+          <ul>
+            <li><b>`N × 6` Multi-COA Stochastic Payoff Matrix:</b> Evaluates 2–6 competing Friendly COAs head-to-head across all 6 spatial &amp; force-ratio Enemy COAs using Common Random Numbers in ~1 second on GPU.</li>
+            <li><b>Expected-Value vs. Maximin Hedge:</b> Ranks COAs by weighted Commander Criteria while flagging the game-theoretic worst-case `MDCOA` hedge + Evolutionary Black-Swan vulnerabilities.</li>
+            <li><b>Classified G2 DB &amp; MDMP Dossier Export:</b> Calibrate national sensor/weapon envelopes locally in SQLite and export publication-ready Markdown/GeoJSON COA Decision Briefs.</li>
+          </ul>
+          <div class="badge-row">
+            <span class="tech-pill" style="color:#fde047;">N×6 Payoff Matrix</span>
+            <span class="tech-pill">Black-Swan Red-Team</span>
+            <span class="tech-pill">MDMP Brief (.md)</span>
+          </div>
+        </div>
+
+        <!-- STAGE 3: FULL LIVE MULTI-ECHELON WAR GAMES -->
+        <div class="card" style="border-top:4px solid var(--accent-cyan); border-color:rgba(56,189,248,0.4);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="tech-pill" style="border-color:#38bdf8; color:#bae6fd;">STAGE 03 · SCALE-UP PHASE</span>
+            <span style="font-size:22px;">⚔️</span>
+          </div>
+          <h3>3. Full-Scale Live War Games</h3>
+          <p>
+            Culminates in <b>full multi-echelon force-on-force Command Post Exercises (CPX) and dispersed field trials</b> where competing Blue and Red command teams fight continuously in real time across physical and virtual HQs.
+          </p>
+          <ul>
+            <li><b>10-Seat Live Chain of Command:</b> Human commanders occupy key `Plt → Bde → Army → CHOD` billets over tactical LAN/WAN while FOW-gated national-doctrine bots fill remaining nodes.</li>
+            <li><b>Dispersed VR/MR Headset TOCs:</b> Replaces vulnerable multi-truck tented TOCs with 515 g Meta Quest 3 / OpenXR smart-glasses 180° 3-Screen Command Posts.</li>
+            <li><b>Live C4I Interoperability Roadmap:</b> Planned `DIS / HLA / C2SIM` and tactical data-link gateways connecting Cardinal directly to operational battle-management systems.</li>
+          </ul>
+          <div class="badge-row">
+            <span class="tech-pill">10-Seat LAN/WAN</span>
+            <span class="tech-pill">180° XR Field TOC</span>
+            <span class="tech-pill">DIS / HLA Roadmap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Cardinal x Ordinal Wins Stage 1 (Training) & Stage 2 (MAPEX) Outright -->
+      <div class="matrix-wrap" style="margin-top: 26px; margin-bottom: 34px;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Stage 1 &amp; 2 Trial Requirement</th>
+              <th>U.S. Army OneSAF / JCATS</th>
+              <th>MASA SWORD</th>
+              <th>Command: PE / AFSIM</th>
+              <th class="col-ours">CARDINAL × ORDINAL (Stage 1 &amp; 2 Ready)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Stage 1: Solo Student Course Drill Setup</b></td>
+              <td>Requires sim-center &amp; 15+ pucksters</td>
+              <td>Instructor server + scripted triggers</td>
+              <td>Steep analyst editor; weak land C2</td>
+              <td class="col-ours"><b>1-click exam-seed module on laptop or Quest 3; 0 pucksters</b></td>
+            </tr>
+            <tr>
+              <td><b>Stage 1: Automated DS Grading &amp; Cohort Board</b></td>
+              <td>Manual observer-controller notes</td>
+              <td>Replay statistics; manual DS rubric</td>
+              <td>Raw loss logs; no DS doctrinal gradebook</td>
+              <td class="col-ours"><b>6-Principle DS Rubric, `MLCOA`+`MDCOA` gates &amp; SQLite Cohort Gradebook</b></td>
+            </tr>
+            <tr>
+              <td><b>Stage 2: Multi-COA `N × 6` MAPEX Matrix</b></td>
+              <td>Days per COA; single-run walkthrough</td>
+              <td>1 live rehearsal per multi-hour session</td>
+              <td>Hours on CPU cluster + custom scripts</td>
+              <td class="col-ours"><b>3–6 Friendly COAs × 6 Enemy COAs (~3,600+ runs) in ~1 s on GPU</b></td>
+            </tr>
+            <tr>
+              <td><b>Stage 2: Black-Swan Vulnerability &amp; MDMP Brief</b></td>
+              <td>Manual Red-Cell brainstorming</td>
+              <td>Human White-Cell injects</td>
+              <td>External ORSA post-processing</td>
+              <td class="col-ours"><b>Built-in GPU Evolutionary Black-Swan search + 1-click MDMP `.md` Dossier</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Final Launch Banner -->
+      <div style="background:linear-gradient(135deg, rgba(14, 30, 56, 0.96), rgba(6, 52, 45, 0.92)); border:1px solid var(--border-emerald); border-radius:16px; padding:32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
+        <div style="max-width:680px;">
+          <div style="font-family:var(--mono); font-size:11px; font-weight:900; color:#6ee7b7; letter-spacing:0.06em; margin-bottom:6px;">READY FOR LIVE DEPLOYMENT — DESKTOP · META QUEST 3 · TACTICAL LAN/WAN</div>
+          <h3 style="font-size:23px; font-weight:900; margin-bottom:6px;">Enter the Live Cardinal × Ordinal Command Suite</h3>
+          <p style="font-size:14px; color:var(--text-secondary);">
+            Launch directly into <b>Single Player</b>, <b>Multi Player</b> Lobby, <b>3D Battle Planner</b> (OCOKA Siting Studio), <b>Monte Carlo Simulator</b>, or the <b>Command &amp; Tactics Trainer</b>.
+          </p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="/" class="btn btn-primary" style="padding:12px 20px; font-size:14px;">🚀 Launch 5-Mode Command Suite →</a>
+          <a href="/docs" class="btn btn-outline" style="padding:12px 18px; font-size:13.5px;">⚙️ OpenAPI Specification</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <b>CARDINAL × ORDINAL v0.1.0-alpha</b> · Hybrid Deterministic-Stochastic GPU War Simulation Engine &amp; Spatial VR/MR Command Post Architecture
+    </div>
+  </footer>
+
+  <!-- Interactive Hero Multi-COA Fan-Chart Visualizer (Zero external dependencies) -->
+  <script>
+    (function () {
+      const COAS = [
+        {
+          win: '88.4%',
+          winCol: '#34d399',
+          surv: '71% – 91%',
+          attr: 'Phase I Crossing (34%)',
+          p90: [100, 98, 96, 94, 93, 92, 91, 91],
+          p50: [100, 96, 92, 88, 85, 83, 82, 81],
+          p10: [100, 93, 86, 80, 76, 73, 72, 71],
+          red: [100, 94, 83, 68, 52, 38, 27, 19],
+        },
+        {
+          win: '74.2%',
+          winCol: '#34d399',
+          surv: '56% – 84%',
+          attr: 'Lead Spearhead Flank (44%)',
+          p90: [100, 97, 93, 90, 87, 85, 84, 84],
+          p50: [100, 94, 87, 80, 75, 72, 70, 69],
+          p10: [100, 89, 78, 69, 63, 59, 57, 56],
+          red: [100, 95, 85, 72, 58, 45, 34, 26],
+        },
+        {
+          win: '68.5%',
+          winCol: '#facc15',
+          surv: '49% – 80%',
+          attr: 'Span Breach & IADS (48%)',
+          p90: [100, 96, 91, 87, 84, 82, 81, 80],
+          p50: [100, 92, 84, 77, 71, 67, 65, 64],
+          p10: [100, 87, 74, 64, 57, 53, 50, 49],
+          red: [100, 96, 88, 77, 64, 51, 40, 31],
+        },
+        {
+          win: '76.8%',
+          winCol: '#34d399',
+          surv: '58% – 85%',
+          attr: 'MSR Precision Resupply (39%)',
+          p90: [100, 97, 94, 90, 88, 86, 85, 85],
+          p50: [100, 94, 88, 82, 77, 74, 72, 71],
+          p10: [100, 90, 80, 71, 65, 61, 59, 58],
+          red: [100, 95, 86, 73, 59, 46, 35, 25],
+        },
+        {
+          win: '62.9%',
+          winCol: '#facc15',
+          surv: '44% – 77%',
+          attr: 'EW C2 Lag + Corps QRF (51%)',
+          p90: [100, 96, 90, 85, 81, 79, 78, 77],
+          p50: [100, 91, 82, 74, 67, 63, 60, 59],
+          p10: [100, 85, 71, 60, 52, 48, 45, 44],
+          red: [100, 97, 90, 80, 68, 56, 45, 36],
+        },
+      ];
+
+      const canvas = document.getElementById('heroSimCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      function drawCoa(idx) {
+        const d = COAS[idx] || COAS[0];
+        document.getElementById('heroWinVal').textContent = d.win;
+        document.getElementById('heroWinVal').style.color = d.winCol;
+        document.getElementById('heroSurvVal').textContent = d.surv;
+        document.getElementById('heroAttrVal').textContent = d.attr;
+        if (!ctx) return;
+
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const padL = 38, padR = 16, padT = 16, padB = 24;
+        const pW = W - padL - padR;
+        const pH = H - padT - padB;
+        const n = d.p50.length;
+        const xAt = (i) => padL + (i / (n - 1)) * pW;
+        const yAt = (v) => padT + (1 - v / 100) * pH;
+
+        ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px monospace';
+        [25, 50, 75, 100].forEach(v => {
+          const y = yAt(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(W - padR, y);
+          ctx.stroke();
+          ctx.fillText(v + '%', 4, y + 3);
+        });
+
+        // P10-P90 Shaded Uncertainty Envelope
+        ctx.beginPath();
+        d.p90.forEach((v, i) => (i === 0 ? ctx.moveTo(xAt(i), yAt(v)) : ctx.lineTo(xAt(i), yAt(v))));
+        for (let i = n - 1; i >= 0; i--) ctx.lineTo(xAt(i), yAt(d.p10[i]));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(56,189,248,0.20)';
+        ctx.fill();
+
+        // Red P50 Attrition Curve
+        ctx.beginPath();
+        d.red.forEach((v, i) => (i === 0 ? ctx.moveTo(xAt(i), yAt(v)) : ctx.lineTo(xAt(i), yAt(v))));
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        // Blue P50 Median Curve
+        ctx.beginPath();
+        d.p50.forEach((v, i) => (i === 0 ? ctx.moveTo(xAt(i), yAt(v)) : ctx.lineTo(xAt(i), yAt(v))));
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('H+00:00', padL, H - 6);
+        ctx.fillText('Blue P50 (P10–P90 Band) vs Enemy P50', padL + pW * 0.25, H - 6);
+        ctx.fillText('Consolidation', W - padR - 76, H - 6);
+      }
+
+      document.querySelectorAll('#heroCoaTabs .coa-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#heroCoaTabs .coa-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          drawCoa(Number(btn.dataset.coa) || 0);
+        });
+      });
+
+      drawCoa(0);
+    })();
+  </script>
+</body>
+</html>

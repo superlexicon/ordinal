@@ -1,0 +1,220 @@
+{
+  "format_version": "ordinal.theater.v1",
+  "theater_id": "proprietary-mersing-littoral-box",
+  "title": "PROPRIETARY S2 PACK — Mersing Littoral River Crossing & Ridge Sector (12 km × 12 km)",
+  "classification_banner": "EXERCISE // PROPRIETARY G2 GEOINT TEMPLATE",
+  "generated_at_iso": "2026-12-15T08:00:00Z",
+  "geo_bounds": {
+    "min_lat_deg": 2.3800,
+    "max_lat_deg": 2.4880,
+    "min_lon_deg": 103.7800,
+    "max_lon_deg": 103.8880,
+    "map_tile_zoom": 14
+  },
+  "basemap": {
+    "mode": "procedural_relief",
+    "image_data_url": "",
+    "sat_tile_url_template": "",
+    "topo_tile_url_template": "",
+    "attribution": "PROPRIETARY G2 EXERCISE MAP SHEET · Custom S2 Infrastructure & Elevation Pack"
+  },
+  "terrain": {
+    "width": 64,
+    "height": 64,
+    "base_elevation_m": 16.0,
+    "spot_elevations": [
+      {
+        "name": "Bukit Selantai Commanding Ridge",
+        "lat": 2.4520,
+        "lon": 103.8180,
+        "peak_elevation_m": 148.0,
+        "radius_m": 2200.0,
+        "mobility": 0.58
+      },
+      {
+        "name": "South Overwatch Knoll",
+        "lat": 2.4040,
+        "lon": 103.8290,
+        "peak_elevation_m": 82.0,
+        "radius_m": 1600.0,
+        "mobility": 0.72
+      },
+      {
+        "name": "Coastal headland East",
+        "lat": 2.4410,
+        "lon": 103.8610,
+        "peak_elevation_m": 54.0,
+        "radius_m": 1300.0,
+        "mobility": 0.78
+      }
+    ],
+    "water_boxes": [
+      {
+        "name": "Sungai Mersing Tidal Channel",
+        "min_lat": 2.4275,
+        "max_lat": 2.4335,
+        "min_lon": 103.7800,
+        "max_lon": 103.8680
+      },
+      {
+        "name": "South China Sea Littoral Approach",
+        "min_lat": 2.3800,
+        "max_lat": 2.4880,
+        "min_lon": 103.8680,
+        "max_lon": 103.8880
+      }
+    ]
+  },
+  "infrastructure": {
+    "merge_mode": "replace",
+    "roads": [
+      {
+        "tier": 1,
+        "pts": [
+          [2.3820, 103.8380],
+          [2.4120, 103.8395],
+          [2.4305, 103.8400],
+          [2.4580, 103.8365],
+          [2.4860, 103.8310]
+        ]
+      },
+      {
+        "tier": 2,
+        "pts": [
+          [2.4220, 103.7820],
+          [2.4250, 103.8120],
+          [2.4305, 103.8400],
+          [2.4360, 103.8620]
+        ]
+      }
+    ],
+    "railways": [
+      {
+        "cls": "rail",
+        "pts": [
+          [2.3820, 103.8110],
+          [2.4305, 103.8140],
+          [2.4860, 103.8165]
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "id": "br_mersing_highway_span",
+        "lat": 2.4305,
+        "lon": 103.8400,
+        "lat0": 2.4270,
+        "lon0": 103.8398,
+        "lat1": 2.4340,
+        "lon1": 103.8402,
+        "length_m": 780.0,
+        "cls": "highway_bridge"
+      },
+      {
+        "id": "br_mersing_rail_truss",
+        "lat": 2.4305,
+        "lon": 103.8140,
+        "lat0": 2.4272,
+        "lon0": 103.8139,
+        "lat1": 2.4338,
+        "lon1": 103.8141,
+        "length_m": 730.0,
+        "cls": "rail_bridge"
+      }
+    ],
+    "utilities": [
+      {
+        "id": "cni_mersing_grid_substation",
+        "kind": "power",
+        "name": "Mersing 275kV Coastal Substation",
+        "lat": 2.4465,
+        "lon": 103.8330,
+        "capacity": "275 kV / 420 MVA",
+        "protected": false,
+        "impact": "Powers coastal radar & northern port cranes"
+      },
+      {
+        "id": "cni_sungai_waterworks",
+        "kind": "water",
+        "name": "Sungai Mersing Water Treatment Plant",
+        "lat": 2.4230,
+        "lon": 103.8060,
+        "capacity": "85 MLD Potable Supply",
+        "protected": true,
+        "impact": "Protected civilian water supply under ROE"
+      },
+      {
+        "id": "cni_coastal_pol_depot",
+        "kind": "fuel",
+        "name": "North Jetty Bulk POL Fuel Farm",
+        "lat": 2.4395,
+        "lon": 103.8585,
+        "capacity": "42,000 m³ Diesel / Jet-A1",
+        "protected": false,
+        "impact": "Primary mechanized armor & rotary-wing refuel node"
+      },
+      {
+        "id": "cni_forward_airstrip",
+        "kind": "airbase",
+        "name": "Mersing Highway FOL Airstrip",
+        "lat": 2.4690,
+        "lon": 103.8280,
+        "capacity": "1,850m Asphalt Runway + FARP",
+        "protected": false,
+        "impact": "Forward UAV & attack-helicopter sortie turnaround base"
+      },
+      {
+        "id": "cni_jetty_port",
+        "kind": "port",
+        "name": "Mersing Littoral Ferry & Ro-Ro Terminal",
+        "lat": 2.4355,
+        "lon": 103.8645,
+        "capacity": "3 LST / Fast-Craft Ramps",
+        "protected": false,
+        "impact": "Amphibious & logistics offload terminal"
+      },
+      {
+        "id": "cni_district_hospital",
+        "kind": "hospital",
+        "name": "Mersing District Trauma Hospital",
+        "lat": 2.4375,
+        "lon": 103.8445,
+        "capacity": "180 Beds (Geneva Protected)",
+        "protected": true,
+        "impact": "STRICT NO-STRIKE ROE SANCTUARY"
+      }
+    ]
+  },
+  "urban_details": {
+    "urban_zones": [
+      {
+        "id": "uz_mersing_town_core",
+        "label": "Mersing North Bridgehead CBD",
+        "category": "high_rise",
+        "lat": 2.4385,
+        "lon": 103.8415,
+        "radius_m": 620.0,
+        "avg_height_m": 32.0,
+        "max_height_m": 64.0,
+        "posture": "ISOLATE"
+      },
+      {
+        "id": "uz_port_industrial_park",
+        "label": "East Harbour Industrial Warehouses",
+        "category": "industrial",
+        "lat": 2.4380,
+        "lon": 103.8570,
+        "radius_m": 480.0,
+        "avg_height_m": 18.0,
+        "max_height_m": 28.0,
+        "posture": "CLEAR"
+      }
+    ],
+    "buildings": [
+      { "building_id": "b_cbd_01", "lat": 2.4385, "lon": 103.8415, "w_m": 46.0, "d_m": 34.0, "h_m": 58.0, "yaw_deg": 12.0, "construction_class": 1, "intel_label": "Harbour Overwatch Tower" },
+      { "building_id": "b_cbd_02", "lat": 2.4396, "lon": 103.8404, "w_m": 38.0, "d_m": 28.0, "h_m": 42.0, "yaw_deg": 12.0, "construction_class": 1, "intel_label": "Civic Telecom Block" },
+      { "building_id": "b_cbd_03", "lat": 2.4374, "lon": 103.8426, "w_m": 42.0, "d_m": 30.0, "h_m": 36.0, "yaw_deg": 12.0, "construction_class": 0, "intel_label": "Bridgehead Commercial Complex" },
+      { "building_id": "b_ind_01", "lat": 2.4380, "lon": 103.8570, "w_m": 75.0, "d_m": 42.0, "h_m": 22.0, "yaw_deg": 0.0, "construction_class": 2, "intel_label": "Port Cold-Storage Hangar" }
+    ]
+  }
+}

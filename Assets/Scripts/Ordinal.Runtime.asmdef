@@ -1,0 +1,19 @@
+{
+  "name": "Ordinal.Runtime",
+  "rootNamespace": "Ordinal",
+  "references": [
+    "Ordinal.CardinalSdk",
+    "Unity.InputSystem",
+    "Unity.XR.Interaction.Toolkit",
+    "Unity.XR.ARFoundation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
